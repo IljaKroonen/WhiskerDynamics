@@ -42,13 +42,13 @@ internal static class GameplayTargets
     [
         // Seam 3: celestial rails
         new("CelestialUpdateTask.Run", typeof(CelestialUpdateTask), "Run", MemberKind.Method, Type.EmptyTypes, typeof(void)),
-        new("CelestialUpdateTask._readOnlyCelestial", typeof(CelestialUpdateTask), "_readOnlyCelestial", MemberKind.Field, null, typeof(Celestial), IsStatic: false),
+        new("CelestialUpdateTask._readOnlyCelestial", typeof(CelestialUpdateTask), "_readOnlyCelestial", MemberKind.Field, null, typeof(IOrbiter), IsStatic: false),
         new("CelestialUpdateTask.NewStateVectors", typeof(CelestialUpdateTask), "NewStateVectors", MemberKind.Field, null, typeof(StateVectors?), IsStatic: false),
         new("Orbit.StateVectors", typeof(Orbit), "StateVectors", MemberKind.Property, null, typeof(StateVectors).MakeByRefType(), IsStatic: false, RequiredAccessors: PropertyAccessors.Getter),
 
         // Seam 1: vessel on-rails (the non-inline-marked callers)
         new("PhysicsBubble.ApplySingleVehicleMotion", typeof(PhysicsBubble), "ApplySingleVehicleMotion", MemberKind.Method,
-            [typeof(VehicleUpdateState)], typeof(void)),
+            [typeof(VehicleUpdateState), typeof(SimStep).MakeByRefType()], typeof(void)),
         new("PhysicsBubble.FullPhysicsUnconstrainedStep", typeof(PhysicsBubble), "FullPhysicsUnconstrainedStep", MemberKind.Method,
             [typeof(PhysicsContext).MakeByRefType(), typeof(SimStep).MakeByRefType()], typeof(void)),
         new("PhysicsBubble._vehicleStates", typeof(PhysicsBubble), "_vehicleStates", MemberKind.Field, null, typeof(List<VehicleUpdateState>), IsStatic: false),
@@ -113,7 +113,7 @@ internal static class GameplayTargets
         new("PhysicsStates.ComputeDerivatives(static)", typeof(PhysicsStates), "ComputeDerivatives", MemberKind.StaticMethod,
             [typeof(BubbleOrigin).MakeByRefType(), typeof(KinematicStates).MakeByRefType(), typeof(VehicleProperties).MakeByRefType(),
              typeof(PhysicsEnvironment).MakeByRefType(), typeof(double), typeof(double), typeof(double3), typeof(double3),
-             typeof(ReadOnlySpan<ActiveNozzle>), typeof(ReadOnlySpan<ActiveChute>)], typeof(Disturbances)),
+             typeof(ReadOnlySpan<ActiveNozzle>), typeof(ReadOnlySpan<ActiveChute>), typeof(PartTree)], typeof(Disturbances)),
         new("PhysicsStates.GetPositionClosestParentBub(static)", typeof(PhysicsStates), "GetPositionClosestParentBub", MemberKind.StaticMethod,
             [typeof(BubbleOrigin).MakeByRefType(), typeof(PhysicsEnvironment).MakeByRefType(), typeof(double3)], typeof(double3)),
         new("Disturbances.AddAccelPhys", typeof(Disturbances), "AddAccelPhys", MemberKind.Method, [typeof(double3)], typeof(void)),
@@ -187,7 +187,7 @@ internal static class GameplayTargets
         new("FlightPlan.CalculateEscapePatch", typeof(FlightPlan), "CalculateEscapePatch",
             MemberKind.StaticMethod,
             [typeof(PatchedConic), typeof(UniverseTime), typeof(PatchedConic).MakeByRefType(),
-             typeof(bool).MakeByRefType()], typeof(bool)),
+             typeof(bool).MakeByRefType(), typeof(bool)], typeof(bool)),
         new("VehicleUpdateState.RecalculateFlightPlan", typeof(VehicleUpdateState),
             "RecalculateFlightPlan", MemberKind.Method, [typeof(bool)], typeof(void)),
         new("PatchedConic.StartTime", typeof(PatchedConic), "StartTime",
@@ -228,7 +228,7 @@ internal static class GameplayTargets
         // both dispatch through UncompressedSave.Load, whose postfix runs after stock
         // Universe.DeserializeSave. Id is declared on the GameSave base class.
         new("UncompressedSave.Write", typeof(UncompressedSave), "Write", MemberKind.Method,
-            Type.EmptyTypes, typeof(void)),
+            Type.EmptyTypes, typeof(bool)),
         new("UncompressedSave.Load", typeof(UncompressedSave), "Load", MemberKind.Method,
             Type.EmptyTypes, typeof(void)),
         new("UncompressedSave.MetaData", typeof(UncompressedSave), "MetaData",
@@ -432,7 +432,7 @@ internal static class GameplayTargets
         // all default; the mod's stale-patch-0 mirror deliberately leaves them at
         // their defaults, so no DangerDisplay value is compiled into patch IL.
         new("FlightPlan.AddLineInstances", typeof(FlightPlan), "AddLineInstances", MemberKind.Method,
-            [typeof(IViewport), typeof(IOrbiter), typeof(bool), typeof(bool), typeof(TrueAnomaly), typeof(TrueAnomaly),
+            [typeof(IViewport), typeof(IOrbiter), typeof(bool), typeof(bool), typeof(UniverseTime?),
              typeof(bool), typeof(bool)], typeof(void)),
         new("FlightPlan.InactiveColor", typeof(FlightPlan), "InactiveColor", MemberKind.Field, null, typeof(Color.Preset), IsStatic: true),
         new("Orbit.DrawLines(color)", typeof(Orbit), "DrawLines", MemberKind.Method,
@@ -516,8 +516,10 @@ internal static class GameplayTargets
             typeof(ModuleStateful<ThrusterController, ThrusterControllerState,
                 ThrusterControllerGlobalState, EmptyStruct>.StateList),
             "GetState", MemberKind.Method, [typeof(ThrusterController)], typeof(ThrusterControllerState).MakeByRefType()),
-        new("ThrusterController.Cores", typeof(ThrusterController), "Cores",
-            MemberKind.Field, null, typeof(RocketCore[]), IsStatic: false),
+        new("ThrusterController.Rockets", typeof(ThrusterController), "Rockets",
+            MemberKind.Field, null, typeof(Rocket[]), IsStatic: false),
+        new("Rocket.Cores", typeof(Rocket), "Cores", MemberKind.Property, null,
+            typeof(ReadOnlySpan<RocketCore>), IsStatic: false, RequiredAccessors: PropertyAccessors.Getter),
         new("ThrusterControllerState.ControlMap", typeof(ThrusterControllerState), "ControlMap",
             MemberKind.Field, null, typeof(ThrusterMapFlags), IsStatic: false),
         new("ThrusterControllerState.IsPropellantAvailable", typeof(ThrusterControllerState),
@@ -525,7 +527,8 @@ internal static class GameplayTargets
         new("RocketCore.ComputeConditions", typeof(RocketCore), "ComputeConditions",
             MemberKind.Method, [typeof(float)], typeof(RocketCoreConditions)),
         new("RocketCore.Rocket", typeof(RocketCore), "Rocket", MemberKind.Field, null, typeof(Rocket), IsStatic: false),
-        new("Rocket.Nozzles", typeof(Rocket), "Nozzles", MemberKind.Field, null, typeof(RocketNozzle[]), IsStatic: false),
+        new("RocketCore.Nozzles", typeof(RocketCore), "Nozzles", MemberKind.Field, null,
+            typeof(RocketNozzle[]), IsStatic: false),
         new("RocketNozzle.ComputePerformance(core)", typeof(RocketNozzle), "ComputePerformance",
             MemberKind.Method, [typeof(RocketCoreConditions).MakeByRefType(), typeof(float)], typeof(NozzlePerformance)),
         new("RocketNozzle.ExhaustDirectionAsmb", typeof(RocketNozzle), "ExhaustDirectionAsmb",

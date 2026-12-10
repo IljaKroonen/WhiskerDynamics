@@ -12,7 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="KSA"><HintPath>$(KsaInstallDir)\KSA.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Brutal.Core.Numerics"><HintPath>$(KsaInstallDir)\Brutal.Core.Numerics.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Brutal.Numerics"><HintPath>$(KsaInstallDir)\Brutal.Numerics.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
   <Target Name="VerifyKsaReferenceBuild" BeforeTargets="CoreCompile">
     <GetAssemblyIdentity AssemblyFiles="$(KsaInstallDir)\KSA.dll">

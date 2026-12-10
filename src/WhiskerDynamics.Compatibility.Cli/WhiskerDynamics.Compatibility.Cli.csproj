@@ -20,10 +20,12 @@
     <!-- Compile against the selected install, but do not copy game files. Program.cs
          resolves them directly from the requested game directory at runtime. -->
     <Reference Include="KSA"><HintPath>$(KsaInstallDir)\KSA.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Brutal.Core.Common"><HintPath>$(KsaInstallDir)\Brutal.Core.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Planet.Core"><HintPath>$(KsaInstallDir)\Planet.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Planet.Render.Core"><HintPath>$(KsaInstallDir)\Planet.Render.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Brutal.Core"><HintPath>$(KsaInstallDir)\Brutal.Core.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Brutal.Concurrency"><HintPath>$(KsaInstallDir)\Brutal.Concurrency.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Brutal.Core.Numerics"><HintPath>$(KsaInstallDir)\Brutal.Core.Numerics.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Brutal.Core.Strings"><HintPath>$(KsaInstallDir)\Brutal.Core.Strings.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Brutal.Numerics"><HintPath>$(KsaInstallDir)\Brutal.Numerics.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Brutal.Strings"><HintPath>$(KsaInstallDir)\Brutal.Strings.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Brutal.ImGui"><HintPath>$(KsaInstallDir)\Brutal.ImGui.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Brutal.ImGui.Abstractions"><HintPath>$(KsaInstallDir)\Brutal.ImGui.Abstractions.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="CommunityToolkit.HighPerformance"><HintPath>$(KsaInstallDir)\CommunityToolkit.HighPerformance.dll</HintPath><Private>false</Private></Reference>

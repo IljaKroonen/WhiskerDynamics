@@ -32,7 +32,11 @@ internal static class VesselRailsPatch
         return __state.RunOriginal;
     }
 
-    static void Postfix(PhysicsBubble __instance, VehicleUpdateState vehicleState)
+    // KSA 2026.11 steps a frame in segments (BubbleStepSegmentJob); `window` is THIS
+    // segment, while PhysicsBubble.SimStep still spans the whole frame. Staging the
+    // rails state at the frame end on every segment would jump the vessel ahead.
+    static void Postfix(PhysicsBubble __instance, VehicleUpdateState vehicleState,
+        in SimStep window)
     {
         if (!ModServices.Enabled)
             return;
@@ -43,7 +47,7 @@ internal static class VesselRailsPatch
             if (!ModServices.EnsureBound(out services)) return;
             bindingCaptured = true;
             var vessels = services.Vessels;
-            if (__instance.SimStep.DeltaTime <= 0.0) return;
+            if (window.DeltaTime <= 0.0) return;
             var newStates = vehicleState.GetNewStates();
             var situation = newStates.Props.Situation;
             bool stagedAnalytic = vehicleState.UpdateData.NewStateVectors.HasValue
@@ -91,7 +95,7 @@ internal static class VesselRailsPatch
             }
 
             var currentOrbit = vehicleState.CurrentOrbit;
-            UniverseTime nextTime = __instance.SimStep.NextTime;
+            UniverseTime nextTime = window.NextTime;
             // Evaluates the predictor, books the conic-drift readout (n-body departure
             // from the stock conic since its last re-derivation — the osculating-refresh
             // trigger below), and applies the teleport-jump reseed guard.

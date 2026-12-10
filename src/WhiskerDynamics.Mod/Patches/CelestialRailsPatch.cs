@@ -74,7 +74,13 @@ internal static class CelestialRailsPatch
         _probeVel = staged.VelocityCci;
     }
 
-    static void Postfix(CelestialUpdateTask __instance, Celestial ____readOnlyCelestial)
+    // KSA 2026.11 widened the field to IOrbiter; only celestials ride the rails.
+    static void Postfix(CelestialUpdateTask __instance, IOrbiter ____readOnlyCelestial)
+    {
+        if (____readOnlyCelestial is Celestial celestial) Apply(__instance, celestial);
+    }
+
+    private static void Apply(CelestialUpdateTask __instance, Celestial ____readOnlyCelestial)
     {
         if (!ModServices.Enabled) return;
         ModServices.BoundServices services = default;
