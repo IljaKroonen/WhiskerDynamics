@@ -1280,11 +1280,13 @@ public static class TrajectoryOverlay
             if (!state.IsPropellantAvailable
                 || (state.ControlMap & ThrusterMapFlags.TranslateForward) == ThrusterMapFlags.None)
                 continue;
-            foreach (var core in thruster.Cores)
+            // KSA 2026.11: ThrusterController -> Rockets -> Cores -> Nozzles.
+            foreach (var rocket in thruster.Rockets)
+            foreach (var core in rocket.Cores)
             {
                 if (!seenCores.Add(core)) continue;
                 var conditions = core.ComputeConditions(1f);
-                foreach (var nozzle in core.Rocket.Nozzles)
+                foreach (var nozzle in core.Nozzles)
                 {
                     if (!seenNozzles.Add(nozzle)) continue;
                     var performance = nozzle.ComputePerformance(in conditions, 0f);

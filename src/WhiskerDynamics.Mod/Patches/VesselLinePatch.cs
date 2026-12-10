@@ -302,7 +302,7 @@ internal static class VesselLinePatch
     }
 
     static bool Prefix(FlightPlan __instance, IViewport viewport, IOrbiter orbiter, bool isActive,
-        bool drawVehiclePosition, TrueAnomaly startTa, TrueAnomaly nextBurnTa,
+        bool drawVehiclePosition, UniverseTime? nextBurnTime,
         out IDisposable? __state)
     {
         __state = null;
@@ -378,7 +378,7 @@ internal static class VesselLinePatch
                 // under the always-a-frame policy that IS the everyday view.
                 if (FrameManager.InertialView)
                     DrawStalePatch0(vehicle, __instance, viewport, isActive,
-                        drawVehiclePosition, startTa, nextBurnTa);
+                        drawVehiclePosition, nextBurnTime);
                 return false;
             }
 
@@ -588,12 +588,13 @@ internal static class VesselLinePatch
     /// (our stale staged points draw with a harmless closing chord for the ≤seconds
     /// until stock's recalc replaces them).</summary>
     private static void DrawStalePatch0(Vehicle vehicle, FlightPlan plan, IViewport viewport,
-        bool isActive, bool drawVehiclePosition, TrueAnomaly startTa, TrueAnomaly nextBurnTa)
+        bool isActive, bool drawVehiclePosition, UniverseTime? nextBurnTime)
     {
         if (!vehicle.ShowOrbit && !vehicle.TargetOfControlledVehicle) return;
         var patches = plan.Patches;
         if (patches.Count == 0) return;
         var patch0 = patches[0];
+        var (startTa, nextBurnTa) = NextBurnColorWindow(patch0, nextBurnTime);
         var orbit = patch0.Orbit;
         if (patch0.HidePatch || !LineVisibility.ForVessel(vehicle, viewport)) return;
         byte4 color = isActive ? orbit.OrbitLineColor : (byte4)FlightPlan.InactiveColor;
@@ -605,6 +606,18 @@ internal static class VesselLinePatch
             bypassVisibilityCheck:
                 LineVisibility.BypassOrbitVisibilityCheck(viewport, isActive),
             fadeOpacity: true);
+    }
+
+    /// <summary>Mirror of stock's internal FlightPlan.NextBurnColorWindow (KSA 2026.11):
+    /// the burn-colored arc spans the patch start to the next burn when that burn falls
+    /// inside the patch, otherwise no arc.</summary>
+    private static (TrueAnomaly Start, TrueAnomaly NextBurn) NextBurnColorWindow(
+        PatchedConic patch, UniverseTime? nextBurnTime)
+    {
+        if (nextBurnTime is { } burn && !(burn < patch.StartTime) && !(burn > patch.EndTime))
+            return (patch.StartTrueAnomaly,
+                patch.Orbit.GetTrueAnomaly(patch.Orbit.GetTimeSincePeriapsisThisOrbit(burn)));
+        return (TrueAnomaly.NaN, TrueAnomaly.NaN);
     }
 
     /// <summary>Two-line display: draw the PLANNED trajectory through
